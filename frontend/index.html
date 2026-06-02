@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>IsyShell</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#111827;
+    color:white;
+    text-align:center;
+    padding:50px;
+}
+
+button{
+    background:#2563eb;
+    color:white;
+    border:none;
+    padding:15px 25px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:18px;
+    margin:8px;
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+#resultado, #logs{
+    margin-top:20px;
+    background:#1f2937;
+    padding:20px;
+    border-radius:10px;
+    min-height:80px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+
+th, td{
+    border:1px solid #374151;
+    padding:10px;
+}
+
+th{
+    background:#2563eb;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🚀 IsyShell</h1>
+
+<p>Painel de automação e auditoria de scripts</p>
+
+<button id="btnExecutar">Executar Limpeza</button>
+<button id="btnDisco">Verificar Disco</button>
+<button id="btnBackup">Executar Backup</button>
+<button id="btnLogs">Ver Logs</button>
+
+<div id="resultado">
+    Nenhuma execução realizada.
+</div>
+
+<div id="logs">
+    Logs ainda não carregados.
+</div>
+
+<script>
+
+const resultado = document.getElementById("resultado");
+const logs = document.getElementById("logs");
+
+document.getElementById("btnExecutar").addEventListener("click", async function(){
+
+    resultado.innerHTML = "<h3>⏳ Executando limpeza...</h3>";
+
+    const resposta = await fetch(
+        "http://127.0.0.1:8000/executar/cleanup",
+        {
+            method:"POST",
+            headers:{
+                "x-isy-token":"12345"
+            }
+        }
+    );
+
+    const dados = await resposta.json();
+
+    resultado.innerHTML = `
+        <h2>✅ Limpeza executada!</h2>
+        <p><strong>Status:</strong> ${dados.status}</p>
+        <p>${dados.saida}</p>
+    `;
+});
+
+document.getElementById("btnDisco").addEventListener("click", async function(){
+
+    resultado.innerHTML = "<h3>⏳ Verificando disco...</h3>";
+
+    const resposta = await fetch(
+        "http://127.0.0.1:8000/executar/disco",
+        {
+            method:"POST",
+            headers:{
+                "x-isy-token":"12345"
+            }
+        }
+    );
+
+    const dados = await resposta.json();
+
+    resultado.innerHTML = `
+        <h2>💾 Verificação concluída!</h2>
+        <p><strong>Status:</strong> ${dados.status}</p>
+        <p>${dados.saida}</p>
+    `;
+});
+
+document.getElementById("btnBackup").addEventListener("click", async function(){
+
+    resultado.innerHTML = "<h3>⏳ Executando backup...</h3>";
+
+    const resposta = await fetch(
+        "http://127.0.0.1:8000/executar/backup",
+        {
+            method:"POST",
+            headers:{
+                "x-isy-token":"12345"
+            }
+        }
+    );
+
+    const dados = await resposta.json();
+
+    resultado.innerHTML = `
+        <h2>📦 Backup concluído!</h2>
+        <p><strong>Status:</strong> ${dados.status}</p>
+        <p>${dados.saida}</p>
+    `;
+});
+
+document.getElementById("btnLogs").addEventListener("click", async function(){
+
+    logs.innerHTML = "<h3>⏳ Carregando logs...</h3>";
+
+    const resposta = await fetch("http://127.0.0.1:8000/logs");
+    const dados = await resposta.json();
+
+    let html = `
+        <h2>📋 Histórico de Execuções</h2>
+
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Script</th>
+                <th>Status</th>
+                <th>Data</th>
+            </tr>
+    `;
+
+    dados.logs.forEach(log => {
+
+        html += `
+            <tr>
+                <td>${log[0]}</td>
+                <td>${log[1]}</td>
+                <td>${log[2]}</td>
+                <td>${log[3]}</td>
+            </tr>
+        `;
+    });
+
+    html += "</table>";
+
+    logs.innerHTML = html;
+});
+
+</script>
+
+</body>
+</html>
